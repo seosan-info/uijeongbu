@@ -67,7 +67,7 @@ def romaja(s: str) -> str:
 
 DONG_BAD_WORDS = ("상가", "빌딩", "아파트", "오피스텔", "시설", "타워", "프라자", "주상복합",
                   "몰", "호텔", "병원", "의원", "약국", "마트", "학교", "공원")
-DONG_MIN_ITEMS = 3          # 이 수 이상 수록된 동·읍·면만 페이지를 만든다
+DONG_MIN_ITEMS = 1          # 이 수 이상 수록된 동·읍·면만 페이지를 만든다 (1곳만 있는 동네도 페이지를 만든다)
 
 _RE_CITY = re.compile(r"^[가-힣]{2,8}(시|군|구)$")
 _RE_GA = re.compile(r"^([가-힣]{1,12}동)(\d+)가$")
@@ -1752,10 +1752,13 @@ def _routes_sections(bus, site_name=""):
     elif tr:
         rows = []
         for r in tr:
-            rows.append([r.get("dest"), r.get("kind"), r.get("fare"), r.get("dur"),
-                         (" · ".join(r.get("times")) if isinstance(r.get("times"), list) else r.get("first")),
-                         r.get("count") or (len(r["times"]) if isinstance(r.get("times"), list) else ""), r.get("note")])
-        secs.append(("시외·고속 노선 시간표", "터미널에서 출발하는 노선별 시각입니다.",
+            # 시각·횟수가 없는 노선은 0이 아니라 빈칸(-)으로 둔다. '0'은 '0회 운행'으로 읽힌다.
+            times = r.get("times") if isinstance(r.get("times"), list) else []
+            when = " · ".join(str(x) for x in times) if times else (r.get("first") or "")
+            cnt = r.get("count") or (len(times) if times else "")
+            rows.append([r.get("dest"), r.get("kind"), r.get("fare"), r.get("dur"), when, cnt, r.get("note")])
+        secs.append(("시외·고속 노선 시간표",
+                     "터미널에서 출발하는 노선별 시각입니다. 출발 시각·횟수가 '-'인 노선은 시각표를 확인하지 못한 자리이니, 전철·KTX는 역 안내에서, 시외·고속버스는 예매처에서 확인하세요.",
                      _table(["행선지", "구분", "요금", "소요", "출발 시각", "횟수", "비고"], rows)))
     b = bus.get("BUS") if isinstance(bus.get("BUS"), dict) else {}
     sh = [x for x in (b.get("sunhwan") or []) if isinstance(x, dict)]
@@ -1909,7 +1912,8 @@ def build_bus_page(site: Site, tabs: list):
     desc = (f"{site.label} 시내버스 시간표와 실시간 도착, 첫차·막차, 시외·고속버스 행선지별 출발 시각과 요금을 정리했습니다. "
             f"버스 탈 때 바로 찾아볼 수 있게 표로 옮겼습니다.")
     h1 = f"{site.label} 버스노선표 — 시내버스·시외버스 시간표"
-    lead = f"{site.label}에서 타는 시내버스 노선과 정류장, 시외·고속버스 시간표입니다. 노선·경유지·첫차·막차·요금을 표로 정리했습니다."
+    lead = (f"{site.label}에서 타는 시내버스 노선과 시외·고속버스 노선입니다. "
+            f"시내버스는 노선·기점·종점과 첫차·막차를, 시외·고속·기차는 행선지·소요 시간·예매처와 확인된 출발 시각을 표로 정리했습니다.")
     body = []
     for t, note, html in secs:
         body.append(f"<h2>{esc(t)}</h2>")

@@ -1,2 +1,2 @@
-_rest.html
-*.log
+__pycache__/
+*.pyc

@@ -1,7 +1,7 @@
 # 의정부시 생활정보 (uijeongbu)
 
 경기도 의정부시 동네 생활정보를 한 페이지에 모은 정적 사이트입니다.
-`https://seosan-info.github.io/uijeongbu/` (저장소 `seosan-info/uijeongbu`).
+`https://today-local.com/uijeongbu/` (저장소 `seosan-info/uijeongbu`).
 
 - 🏥 병의원·약국 848곳 (건강보험심사평가원 전국 병의원·약국 현황 2026.9 + 카카오맵 진료시간)
 - 🛒 마트·편의 563곳 (대형마트 11 · 전통시장 3 · 동네마트 151 · 편의점 398)
